@@ -1,0 +1,6 @@
+{
+  "name": "CleanConnect — Smart Waste Management System",
+  "description": "Responsive civic-tech frontend for submitting waste complaints, uploading photo evidence, and tracking resolution across an 8-state municipal lifecycle.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

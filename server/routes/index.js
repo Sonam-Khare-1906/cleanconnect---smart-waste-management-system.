@@ -1,0 +1,18 @@
+const express = require('express');
+const healthRoutes = require('./healthRoutes');
+const authRoutes = require('./authRoutes');
+const complaintRoutes = require('./complaintRoutes');
+const assignmentRoutes = require('./assignmentRoutes');
+const notificationRoutes = require('./notificationRoutes');
+const dashboardRoutes = require('./dashboardRoutes');
+
+const router = express.Router();
+
+router.use('/health', healthRoutes);
+router.use('/auth', authRoutes);
+router.use('/complaints', complaintRoutes);
+router.use('/assignments', assignmentRoutes);
+router.use('/notifications', notificationRoutes);
+router.use('/dashboard', dashboardRoutes);
+
+module.exports = router;
