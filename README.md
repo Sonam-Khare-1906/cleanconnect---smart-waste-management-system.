@@ -1,79 +1,114 @@
-# CleanConnect — Smart Waste Management System (Frontend)
+# CleanConnect – Smart Waste Management System
 
-CleanConnect is a responsive React + Tailwind CSS civic-tech web application designed to help citizens report waste issues with photo evidence, enable municipal authorities to verify and assign cleanup tasks, let cleaning staff upload after-cleaning proof, allow NGOs to coordinate authorized drives without exposing citizen personal data, and give administrators system-wide oversight.
+## Overview
+CleanConnect is a Smart Waste Management System designed to improve communication between citizens and municipal authorities. Citizens can report waste-related issues, authorities can verify and assign complaints, cleaning staff can submit cleanup evidence, and administrators can monitor the overall system.
 
-> **Frontend-Only Demo Mode:** This repository currently implements the complete frontend using React state, mock data, and browser `localStorage`. No backend server, MongoDB database, JWT auth, or Cloudinary upload runs yet. Frontend route guards (`ProtectedRoute`) are for UI navigation only and **do not** replace real server-side authorization.
+## Key Features
+- Citizen registration and login.
+- Waste complaint reporting with photo evidence.
+- Location-based complaint reporting.
+- Complaint tracking and status updates.
+- Municipal authority dashboard.
+- Cleaning staff task management.
+- Before-and-after cleanup verification.
+- NGO dashboard for authorized community activities.
+- Admin dashboard for user and complaint management.
 
-## Tech Stack
-- **React 19** + **Vite**
-- **Tailwind CSS v4** (centralized civic teal & slate design system in `src/index.css`)
-- **React Router DOM**
-- **Lucide React** icons
+## Technology Stack
+
+**Frontend**
+- React 19
+- Vite
+- TypeScript
+- Tailwind CSS
+- React Router DOM
+- Lucide React
+
+**Backend**
+- Node.js
+- Express.js
+- MongoDB with Mongoose
+- JWT Authentication
+- Cloudinary (optional image storage)
+
+## Project Structure
+
+```text
+cleanconnect/
+├── src/                  # React frontend
+├── public/               # Public assets
+├── server/               # Express backend
+├── package.json
+├── README.md
+└── .gitignore
+```
 
 ## Getting Started
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Sonam-Khare-1906/cleanconnect---smart-waste-management-system.git
+cd cleanconnect---smart-waste-management-system
+```
+
+### 2. Install frontend dependencies
+
 ```bash
 npm install
+```
+
+### 3. Start frontend
+
+```bash
 npm run dev
 ```
 
-To verify build & types:
+Frontend URL: http://localhost:3000
+
+### 4. Install backend dependencies
+
+Open another Terminal tab:
+
 ```bash
-npm run build
-npm run lint
+cd server
+npm install
 ```
 
-## Demo Login Credentials (All 5 Roles)
-All demo accounts use the password **`password123`** (or click any **Sign in** button on `/login`):
+Configure the backend environment variables using `server/.env.example`. Add your own MongoDB connection string and required secrets to `server/.env`. Never commit `.env` or credentials to GitHub.
 
-| Role | Demo Mobile | Default Route |
-| :--- | :--- | :--- |
-| Citizen | `9876543210` | `/dashboard` |
-| Municipal Authority | `9876543211` | `/authority` |
-| Cleaning Staff | `9876543212` | `/staff` |
-| NGO Partner | `9876543213` | `/ngo` |
-| Admin | `9876543214` | `/admin` |
+### 5. Start backend
 
-## Folder Structure
-```text
-src/
-├── assets/images/          # Generated local sample photos (before/after & hero imagery)
-├── components/
-│   ├── common/             # Button, Card, FormField, EvidenceImage, EmptyState, LoadingState, StatusStepper, ProtectedRoute
-│   ├── complaints/         # ComplaintForm, ComplaintSummaryCards, ComplaintTable, ComplaintDetailPanel, CompletionEvidenceSection
-│   └── layout/             # Navbar (role-aware + mobile drawer), Footer
-├── context/                # AuthContext.jsx (demo auth + role mgmt), ComplaintContext.jsx (shared lifecycle state)
-├── data/                   # constants.js, designTokens.js, mockUsers.js, sampleComplaints.js
-├── hooks/                  # useAuth.js, useComplaints.js, useMediaQuery.js
-├── layouts/                # MainLayout.jsx
-├── pages/                  # All 15 public, citizen, and role-based dashboard pages
-├── routes/                 # AppRoutes.jsx
-├── services/               # apiClient.js (future Express wrapper), complaintService.js (localStorage repo)
-├── utils/                  # validation.js, exportUtils.js
-├── App.jsx
-├── index.css
-└── main.tsx
+```bash
+npm run dev
 ```
 
-## Completed Frontend Modules
-1. **Main Website:** Home (`/`), About (`/about`), How It Works (`/how-it-works`), Contact (`/contact`), Demo Login (`/login`), Citizen Registration (`/register`).
-2. **Citizen Portal & Complaint Submission (`/report`):** Validated 6-category form, GPS coordinate helper, drag-and-drop JPG/PNG (<= 5 MB) upload with preview, `Empty` / `Loading` / `Populated` states, duplicate-submit guard, Copy ID / JSON, Export CSV, clickable table, 8-state lifecycle stepper, and full audit history.
-3. **Citizen Dashboard & Tracking:** Dashboard (`/dashboard`), My Complaints (`/complaints` with 9 status filters + ID search), Complaint Details (`/complaints/:complaintId`), Track ID (`/track`), conditional Before & After Completion Evidence, and Notifications (`/notifications`).
-4. **Municipal Authority Dashboard (`/authority`):** 6 KPIs, All Complaints table, Verify, Reject with required reason, Assign to Cleaning Staff, monitor progress, review after-cleaning photo, Approve & Resolve, and toggle NGO visibility authorization.
-5. **Cleaning Staff Dashboard (`/staff`):** 4 KPIs, Assigned Tasks table, Accept Task, Start Cleaning, add progress notes, upload after-cleaning photograph (JPG/PNG <= 5 MB), add completion remarks, and submit for authority verification.
-6. **NGO Dashboard (`/ngo`):** 4 KPIs, privacy-scoped Authorized Complaints table (**excludes citizen name, ID, and phone**), and Community Cleaning Activities tracker with creation & completion toggle.
-7. **Admin Dashboard (`/admin`):** 8 KPIs, User Management (masked mobiles), Complaint Management, Role Management, Basic Analytics bar charts, Activity Monitoring feed, and Reset Demo Data control.
+Backend URL: http://localhost:5000
 
-## End-to-End Test Workflow
-1. Log in as **Citizen** (`9876543210`) → submit a complaint on `/report` (generates e.g. `CC-2026-0005`).
-2. Switch to **Authority** (`9876543211`) → on `/authority`, click **Review** on the new complaint → **Verify Complaint** → assign to **Vikram Shinde** (and optionally check *Authorize for NGO Partner View*).
-3. Switch to **Cleaning Staff** (`9876543212`) → on `/staff`, open the task → **Accept Task** → **Start Cleaning** → attach an after-cleaning photo (or *Use sample clean photo*) → add remarks → **Submit Evidence**.
-4. Switch back to **Authority** (`9876543211`) → inspect before/after photos → **Approve Completion & Resolve**.
-5. Switch to **Citizen** (`9876543210`) → check `/notifications`, `/dashboard`, and `/complaints/:id` to view the resolved status, full audit trail, and side-by-side **Completion Evidence**.
+Health check: http://localhost:5000/api/health
 
-## Planned Future Backend API Endpoints (SRS Section 9)
-- **Auth:** `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`
-- **Complaints:** `POST /api/complaints`, `GET /api/complaints`, `GET /api/complaints/:id`, `GET /api/complaints/track/:trackingId`, `PATCH /api/complaints/:id/status`, `POST /api/complaints/:id/images`
-- **Assignments:** `POST /api/assignments`, `GET /api/assignments/my-tasks`, `PATCH /api/assignments/:id`
-- **Notifications:** `GET /api/notifications`, `PATCH /api/notifications/:id/read`
-- **Dashboards:** `GET /api/dashboard/admin`, `GET /api/dashboard/authority`, `GET /api/dashboard/staff`
-- **Admin / NGO Additions:** `GET /api/users`, `PATCH /api/users/:id/role`, `PATCH /api/complaints/:id/ngo-access`, `GET/POST/PATCH /api/ngo/activities`
+## Demo Login Credentials
+
+All frontend demo accounts use the password `password123`.
+
+| Role | Demo Mobile |
+|---|---|
+| Citizen | 9876543210 |
+| Municipal Authority | 9876543211 |
+| Cleaning Staff | 9876543212 |
+| NGO Partner | 9876543213 |
+| Admin | 9876543214 |
+
+## Project Status
+
+**Under Development**
+
+The frontend currently includes a demo experience using mock data and browser localStorage. The backend API foundation is included. MongoDB configuration and complete frontend-backend integration are pending.
+
+## Security Note
+
+Frontend demo authentication is for demonstration only. Production deployment requires server-side authentication, authorization, input validation, and secure environment configuration.
+
+## Vision
+
+Building cleaner communities through smart technology, transparency, and citizen participation.s
