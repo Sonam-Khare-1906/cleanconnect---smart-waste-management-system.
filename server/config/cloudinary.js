@@ -1,9 +1,19 @@
+
 const cloudinary = require('cloudinary').v2;
 const env = require('./env');
 const ApiError = require('../utils/ApiError');
 
+// Safe diagnostic check: never print actual credentials
+console.log('[Cloudinary Check]', {
+  cloudNameLoaded: Boolean(env.cloudinary.cloudName),
+  apiKeyLoaded: Boolean(env.cloudinary.apiKey),
+  apiSecretLoaded: Boolean(env.cloudinary.apiSecret),
+});
+
 const isConfigured = Boolean(
-  env.cloudinary.cloudName && env.cloudinary.apiKey && env.cloudinary.apiSecret
+  env.cloudinary.cloudName &&
+  env.cloudinary.apiKey &&
+  env.cloudinary.apiSecret
 );
 
 if (isConfigured) {
@@ -13,6 +23,10 @@ if (isConfigured) {
     api_secret: env.cloudinary.apiSecret,
     secure: true,
   });
+
+  console.log('[Cloudinary] Configuration loaded successfully.');
+} else {
+  console.error('[Cloudinary] Configuration is incomplete.');
 }
 
 function isCloudinaryConfigured() {
@@ -20,14 +34,16 @@ function isCloudinaryConfigured() {
 }
 
 /**
- * Streams a validated image buffer directly to Cloudinary inside an isolated folder.
- * Never writes untrusted files to local disk and never stores binary data in MongoDB.
+ * Upload validated image buffer directly to Cloudinary.
  */
-function uploadImageBuffer(buffer, { folder = 'cleanconnect/complaints/before' } = {}) {
+function uploadImageBuffer(
+  buffer,
+  { folder = 'cleanconnect/complaints/before' } = {}
+) {
   if (!isConfigured) {
     throw new ApiError(
       503,
-      'Image storage is not configured. Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET in server/.env.'
+      'Image storage is not configured. Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET in Render Environment Variables.'
     );
   }
 
@@ -37,12 +53,24 @@ function uploadImageBuffer(buffer, { folder = 'cleanconnect/complaints/before' }
         folder,
         resource_type: 'image',
         allowed_formats: ['jpg', 'jpeg', 'png'],
-        transformation: [{ width: 1600, height: 1600, crop: 'limit', quality: 'auto:good' }],
+        transformation: [
+          {
+            width: 1600,
+            height: 1600,
+            crop: 'limit',
+            quality: 'auto:good',
+          },
+        ],
       },
       (error, result) => {
         if (error) {
-          return reject(new ApiError(502, 'Failed to upload image to cloud storage.'));
+          console.error('[Cloudinary] Upload failed:', error.message);
+
+          return reject(
+            new ApiError(502, 'Failed to upload image to cloud storage.')
+          );
         }
+
         return resolve({
           secureUrl: result.secure_url,
           publicId: result.public_id,
@@ -51,19 +79,25 @@ function uploadImageBuffer(buffer, { folder = 'cleanconnect/complaints/before' }
         });
       }
     );
+
     stream.end(buffer);
   });
 }
 
 /**
- * Best-effort cleanup of an uploaded image when a subsequent database write fails.
+ * Best-effort cleanup if a database write fails.
  */
 async function deleteImage(publicId) {
   if (!isConfigured || !publicId) return;
+
   try {
-    await cloudinary.uploader.destroy(publicId, { resource_type: 'image' });
+    await cloudinary.uploader.destroy(publicId, {
+      resource_type: 'image',
+    });
   } catch (err) {
-    console.warn(`[Cloudinary] Cleanup failed for ${publicId}: ${err.message}`);
+    console.warn(
+      `[Cloudinary] Cleanup failed for ${publicId}: ${err.message}`
+    );
   }
 }
 
